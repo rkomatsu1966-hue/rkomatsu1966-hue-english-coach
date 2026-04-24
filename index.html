@@ -450,7 +450,7 @@ Provide 2-5 corrections and 2-3 natural alternatives.`;
   try {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json','x-api-key': 'sk-ant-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,'anthropic-version': '2023-06-01', },
       body: JSON.stringify({
         model: 'claude-sonnet-4-20250514',
         max_tokens: 1200,
