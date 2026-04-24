@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Speech Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --accent: #2D5016;
+    --accent-light: #E8F0E0;
+    --accent-mid: #5A8A2E;
+    --danger: #C0392B;
+    --danger-light: #FDECEA;
+    --gold: #B8860B;
+    --gold-light: #FDF6E3;
+    --text: #1A1A1A;
+    --text-muted: #666;
+    --border: #E0DDD5;
+    --radius: 12px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--accent);
+    padding: 2rem 2.5rem;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: #fff;
+    font-weight: 400;
+    letter-spacing: -0.5px;
+  }
+
+  header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 300;
+  }
+
+  .main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 130px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus { border-color: var(--accent); }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn-analyze {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-analyze:hover { background: #3a6b1e; }
+  .btn-analyze:active { transform: scale(0.98); }
+  .btn-analyze:disabled { background: #aaa; cursor: not-allowed; }
+
+  .btn-record {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .btn-record:hover { background: var(--bg); }
+  .btn-record.recording { border-color: var(--danger); color: var(--danger); }
+
+  .rec-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--danger);
+  }
+  .rec-dot.pulse { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .examples {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .example-chip {
+    background: var(--accent-light);
+    color: var(--accent);
+    border: none;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .example-chip:hover { background: #d4e6c0; }
+
+  .loading {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .spinner {
+    width: 28px; height: 28px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .scores {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .score-box {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .score-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .score-lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .good-box {
+    background: var(--accent-light);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+
+  .correction-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .correction-item:last-child { border-bottom: none; }
+
+  .wrong-text {
+    display: inline;
+    color: var(--danger);
+    text-decoration: line-through;
+    font-size: 15px;
+  }
+
+  .arrow { color: var(--text-muted); margin: 0 8px; }
+
+  .correct-text {
+    display: inline;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .reason {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  .natural-item {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    font-size: 15px;
+    line-height: 1.7;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .corrected-block {
+    background: var(--gold-light);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 18px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+
+  .btn-speak {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .btn-speak:hover { background: var(--bg); border-color: var(--accent); color: var(--accent); }
+
+  .result-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.75rem;
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+
+  .section-block { margin-bottom: 1.75rem; }
+  .section-block:last-child { margin-bottom: 0; }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>English Speech Coach</h1>
+  <p>英語スピーチ・添削ツール</p>
+</header>
+
+<div class="main">
+  <div class="card">
+    <div class="card-label">英語テキストを入力</div>
+    <textarea id="inputText" placeholder="会議やプレゼンで話した英語をここに入力してください..."></textarea>
+
+    <div class="btn-row">
+      <button class="btn-record" id="recBtn" onclick="toggleRecording()">
+        <span class="rec-dot" id="recDot"></span>
+        <span id="recLabel">マイク録音</span>
+      </button>
+      <button class="btn-analyze" id="analyzeBtn" onclick="analyze()">添削する →</button>
+    </div>
+
+    <div class="examples">
+      <span style="font-size:12px;color:var(--text-muted);align-self:center;">サンプル:</span>
+      <button class="example-chip" onclick="setExample(0)">会議での発言</button>
+      <button class="example-chip" onclick="setExample(1)">プレゼン冒頭</button>
+      <button class="example-chip" onclick="setExample(2)">メール返信</button>
+    </div>
+  </div>
+
+  <div id="resultArea"></div>
+</div>
+
+<footer>Powered by Claude · English Speech Coach</footer>
+
+<script>
+const EXAMPLES = [
+  "Today I had a meeting with Koso-san and Kumoi-san, they who are my boss regarding my business goal of this year. I have five points and they quickly agree my four points. One point regarding the operating margin was need to be amended slightly because my original target is to get the consolidated operating margin.",
+  "Today I would like to talk about our company's new strategy. We are very exciting about this opportunity. Our team have been working hard since 6 months to prepare this presentation.",
+  "Thank you for your kindly email. I am very appreciate your support. Please let me know if you have any questions or if you need any informations."
+];
+
+function setExample(i) {
+  document.getElementById('inputText').value = EXAMPLES[i];
+}
+
+let mediaRecorder, audioChunks = [], isRecording = false;
+
+async function toggleRecording() {
+  const btn = document.getElementById('recBtn');
+  const dot = document.getElementById('recDot');
+  const lbl = document.getElementById('recLabel');
+  if (!isRecording) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+      mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        document.getElementById('inputText').value = '（録音完了。テキストを直接入力して「添削する」をクリックしてください）';
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      btn.classList.add('recording');
+      dot.classList.add('pulse');
+      lbl.textContent = '録音中… (クリックで停止)';
+    } catch(e) {
+      alert('マイクへのアクセスが許可されていません。テキストを直接入力してください。');
+    }
+  } else {
+    mediaRecorder.stop();
+    isRecording = false;
+    btn.classList.remove('recording');
+    dot.classList.remove('pulse');
+    lbl.textContent = 'マイク録音';
+  }
+}
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'en-US';
+  utt.rate = 0.88;
+  const voices = window.speechSynthesis.getVoices();
+  const eng = voices.find(v => v.lang === 'en-US' && v.name.includes('Google'))
+           || voices.find(v => v.lang.startsWith('en-US'))
+           || voices.find(v => v.lang.startsWith('en'));
+  if (eng) utt.voice = eng;
+  window.speechSynthesis.speak(utt);
+}
+
+function scoreColor(n) {
+  if (n >= 80) return '#2D5016';
+  if (n >= 60) return '#B8860B';
+  return '#C0392B';
+}
+
+async function analyze() {
+  const text = document.getElementById('inputText').value.trim();
+  if (!text) { alert('英語テキストを入力してください'); return; }
+
+  const resultArea = document.getElementById('resultArea');
+  resultArea.innerHTML = '<div class="loading"><div class="spinner"></div>添削中...</div>';
+  document.getElementById('analyzeBtn').disabled = true;
+
+  const prompt = `You are an English language coach for Japanese business professionals. Analyze the following English text and provide detailed feedback.
+
+Text: "${text}"
+
+Respond ONLY with valid JSON, no markdown, no explanation outside JSON:
+{
+  "grammar_score": <0-100>,
+  "naturalness_score": <0-100>,
+  "good_points": "<1-2 sentences in Japanese about what was done well>",
+  "corrections": [
+    {"wrong": "<exact phrase from original>", "correct": "<corrected phrase>", "reason": "<explanation in Japanese>"}
+  ],
+  "natural_alternatives": [
+    "<a more natural English version of a key sentence>"
+  ],
+  "overall_corrected": "<the entire text rewritten to be correct and natural>"
+}
+
+Provide 2-5 corrections and 2-3 natural alternatives.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1200,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content[0].text.replace(/```json|```/g,'').trim();
+    const r = JSON.parse(raw);
+    renderResult(r);
+  } catch(e) {
+    resultArea.innerHTML = '<div class="card" style="color:var(--danger);text-align:center;padding:2rem;">エラーが発生しました。もう一度お試しください。</div>';
+  }
+  document.getElementById('analyzeBtn').disabled = false;
+}
+
+function renderResult(r) {
+  const area = document.getElementById('resultArea');
+
+  let html = '<div class="result-card">';
+
+  html += `<div class="scores">
+    <div class="score-box">
+      <div class="score-num" style="color:${scoreColor(r.grammar_score)}">${r.grammar_score}</div>
+      <div class="score-lbl">文法スコア / 100</div>
+    </div>
+    <div class="score-box">
+      <div class="score-num" style="color:${scoreColor(r.naturalness_score)}">${r.naturalness_score}</div>
+      <div class="score-lbl">自然さスコア / 100</div>
+    </div>
+  </div>`;
+
+  if (r.good_points) {
+    html += `<div class="section-block">
+      <div class="section-title">よかった点</div>
+      <div class="good-box">${r.good_points}</div>
+    </div>`;
+  }
+
+  if (r.corrections && r.corrections.length) {
+    html += `<div class="section-block"><div class="section-title">文法・表現の修正点</div>`;
+    r.corrections.forEach(c => {
+      html += `<div class="correction-item">
+        <span class="wrong-text">${c.wrong}</span>
+        <span class="arrow">→</span>
+        <span class="correct-text">${c.correct}</span>
+        <div class="reason">${c.reason}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (r.natural_alternatives && r.natural_alternatives.length) {
+    html += `<div class="section-block"><div class="section-title">より自然な表現</div>`;
+    r.natural_alternatives.forEach((n, i) => {
+      const id = 'nat_' + i;
+      html += `<div class="natural-item">
+        <span id="${id}">${n}</span>
+        <button class="btn-speak" onclick="speak(document.getElementById('${id}').textContent)">▶ 音声</button>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (r.overall_corrected) {
+    html += `<div class="section-block">
+      <div class="section-title">添削済み全文</div>
+      <div class="corrected-block" id="fullCorrected">${r.overall_corrected}</div>
+      <button class="btn-speak" onclick="speak(document.getElementById('fullCorrected').textContent)">▶ 全文を音声で聞く</button>
+    </div>`;
+  }
+
+  html += '</div>';
+  area.innerHTML = html;
+
+  if (window.speechSynthesis) window.speechSynthesis.getVoices();
+  area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+window.speechSynthesis && window.speechSynthesis.getVoices();
+</script>
+</body>
+</html>
